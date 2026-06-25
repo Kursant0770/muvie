@@ -17,9 +17,16 @@ const bookingSlice = createSlice({
     },
     toggleSeat: (state, action) => {
       const seat = action.payload;
-      const idx = state.selectedSeats.findIndex((s) => s.id === seat.id);
-      if (idx >= 0) state.selectedSeats.splice(idx, 1);
-      else state.selectedSeats.push(seat);
+
+      const idx = state.selectedSeats.findIndex(
+        (s) => s.row === seat.row && s.col === seat.col,
+      );
+
+      if (idx >= 0) {
+        state.selectedSeats.splice(idx, 1);
+      } else {
+        state.selectedSeats.push(seat);
+      }
     },
     clearSeats: (state) => {
       state.selectedSeats = [];
