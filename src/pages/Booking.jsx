@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { styled } from "@mui/material/styles";
 import { Typography } from "@mui/material";
-import { getSeats, getMovieById } from "../api/movieApi";
+import { getMovieById } from "../api/movieApi";
 import {
   toggleSeat,
   clearSeats,
@@ -32,13 +32,38 @@ export default function Booking() {
   }, [id]);
 
   useEffect(() => {
-    if (!session) return;
+    if (!session || !movie) return;
     setLoading(true);
     dispatch(clearSeats());
-    getSeats()
-      .then(setSeats)
+
+    fetch(
+      `https://1a68f1bcbc74d3d5.mokky.dev/bookings?movieTitle=${encodeURIComponent(movie.title)}`,
+    )
+      .then((res) => res.json())
+      .then((bookings) => {
+        const activeBookings = bookings.filter((b) => b.session === session);
+
+        const occupiedCoords = activeBookings.flatMap((b) => b.seats || []);
+
+        const generatedSeats = [];
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 10; c++) {
+            const isOccupied = occupiedCoords.some(
+              (occupied) => occupied.row === r && occupied.col === c,
+            );
+
+            generatedSeats.push({
+              row: r,
+              col: c,
+              isOccupied: isOccupied,
+            });
+          }
+        }
+        setSeats(generatedSeats);
+      })
+      .catch((err) => console.error("Ошибка загрузки бронирований:", err))
       .finally(() => setLoading(false));
-  }, [session]);
+  }, [session, movie]);
 
   const total = selectedSeats.length * TICKET_PRICE;
 
@@ -71,7 +96,8 @@ export default function Booking() {
               <Hint>Нажмите на свободное место</Hint>
             ) : (
               selectedSeats.map((s) => (
-                <SeatRow key={s.id}>
+                // Используем координаты вместо s.id для уникального ключа в списке
+                <SeatRow key={`selected-row-${s.row}-col-${s.col}`}>
                   <Typography
                     sx={{
                       color: "rgba(255,255,255,0.7)",
