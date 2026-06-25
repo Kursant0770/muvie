@@ -4,7 +4,6 @@ import Seat from "./Seat";
 import { ROWS } from "../data/constants";
 
 export default function SeatGrid({ seats, selectedSeats, onToggle }) {
-  // ИСПРАВЛЕНО: Проверяем по координатам, так как id больше нет
   const isSelected = (seat) =>
     selectedSeats.some((s) => s.row === seat.row && s.col === seat.col);
 

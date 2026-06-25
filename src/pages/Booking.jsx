@@ -32,7 +32,8 @@ export default function Booking() {
   }, [id]);
 
   useEffect(() => {
-    if (!session || !movie) return;
+    if (!session || !movie?.title) return;
+
     setLoading(true);
     dispatch(clearSeats());
 
@@ -63,7 +64,7 @@ export default function Booking() {
       })
       .catch((err) => console.error("Ошибка загрузки бронирований:", err))
       .finally(() => setLoading(false));
-  }, [session, movie]);
+  }, [session, movie?.title]);
 
   const total = selectedSeats.length * TICKET_PRICE;
 
@@ -96,7 +97,6 @@ export default function Booking() {
               <Hint>Нажмите на свободное место</Hint>
             ) : (
               selectedSeats.map((s) => (
-                // Используем координаты вместо s.id для уникального ключа в списке
                 <SeatRow key={`selected-row-${s.row}-col-${s.col}`}>
                   <Typography
                     sx={{
