@@ -4,7 +4,9 @@ import Seat from "./Seat";
 import { ROWS } from "../data/constants";
 
 export default function SeatGrid({ seats, selectedSeats, onToggle }) {
-  const isSelected = (id) => selectedSeats.some((s) => s.id === id);
+  // ИСПРАВЛЕНО: Проверяем по координатам, так как id больше нет
+  const isSelected = (seat) =>
+    selectedSeats.some((s) => s.row === seat.row && s.col === seat.col);
 
   const rows = Array.from({ length: ROWS }, (_, i) =>
     seats.filter((s) => s.row === i),
@@ -24,9 +26,10 @@ export default function SeatGrid({ seats, selectedSeats, onToggle }) {
           <RowNum>{rowIdx + 1}</RowNum>
           {rowSeats.map((seat) => (
             <Seat
-              key={seat.id}
+              key={`seat-r${seat.row}-c${seat.col}`}
               seat={seat}
-              isSelected={isSelected(seat.id)}
+              isSelected={isSelected(seat)}
+              isOccupied={seat.isOccupied}
               onToggle={onToggle}
             />
           ))}
