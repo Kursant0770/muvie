@@ -44,14 +44,17 @@ export default function Checkout() {
 
   const onSubmit = async (data) => {
     setSubmitting(true);
+
     const payload = {
-      movie,
+      movieId: movie.id,
+      movieTitle: movie.title,
       session,
       seats: selectedSeats.map((s) => ({ row: s.row, col: s.col })),
       total,
       customer: data,
       date: new Date().toLocaleString("ru-RU"),
     };
+
     await createBooking(payload);
     dispatch(clearBooking());
     setSuccess(true);
