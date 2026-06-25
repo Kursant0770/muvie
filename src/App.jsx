@@ -2,8 +2,17 @@ import { styled } from "@mui/material/styles";
 import { Link } from "react-router-dom";
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
 import AppRoutes from "./routes/AppRoutes";
+import { useEffect } from "react";
 
 export default function App() {
+  useEffect(() => {
+    let userId = localStorage.getItem("cinema_user_id");
+    if (!userId) {
+      userId = "user-" + Math.floor(Math.random() * 1000000000);
+      localStorage.setItem("cinema_user_id", userId);
+    }
+  }, []);
+
   return (
     <Root>
       <Nav>
@@ -19,7 +28,7 @@ export default function App() {
       <Main>
         <AppRoutes />
       </Main>
-      <Footer>© 2025 CINEBOOK</Footer>
+      <Footer>© 2026 CINEBOOK</Footer>
     </Root>
   );
 }
